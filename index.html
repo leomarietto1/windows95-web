@@ -117,7 +117,7 @@
         screen_container: document.getElementById("screen_container"),
         bios: { url: "./seabios.bin" },
         vga_bios: { url: "./vgabios.bin" },
-        hda: { buffer: file, async: true },
+        hda: { file: file, async: true },
         boot_order: 0x123,
         autostart: true,
       });
