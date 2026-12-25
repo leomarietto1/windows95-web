@@ -118,20 +118,25 @@
 
     document.getElementById("status").textContent = "Booting " + file.name + "...";
 
-    emulator = new V86({
-      wasm_path: BASE + "build/v86.wasm",
-      memory_size: 128 * 1024 * 1024,
-      vga_memory_size: 8 * 1024 * 1024,
-      screen_container: document.getElementById("screen_container"),
-      bios: { url: BASE + "bios/seabios.bin" },
-      vga_bios: { url: BASE + "bios/vgabios.bin" },
-      hda: { buffer: file, async: true },
-      autostart: true,
-    });
+    try {
+      emulator = new V86({
+        wasm_path: BASE + "build/v86.wasm",
+        memory_size: 128 * 1024 * 1024,
+        vga_memory_size: 8 * 1024 * 1024,
+        screen_container: document.getElementById("screen_container"),
+        bios: { url: BASE + "bios/seabios.bin" },
+        vga_bios: { url: BASE + "bios/vgabios.bin" },
+        hda: { buffer: file, async: true },
+        boot_order: 0x123,
+        autostart: true,
+      });
 
-    document.getElementById("fullscreen_btn").disabled = false;
-    document.getElementById("reset_btn").disabled = false;
-    document.getElementById("status").textContent = "Running: " + file.name;
+      document.getElementById("fullscreen_btn").disabled = false;
+      document.getElementById("reset_btn").disabled = false;
+      document.getElementById("status").textContent = "Running: " + file.name;
+    } catch (err) {
+      document.getElementById("status").textContent = "Error: " + err.message;
+    }
   });
 
   document.getElementById("fullscreen_btn").addEventListener("click", function() {
