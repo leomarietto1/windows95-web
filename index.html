@@ -75,6 +75,7 @@
       color: #fff;
     }
   </style>
+  <script src="./libv86.js"></script>
 </head>
 <body>
 
@@ -86,7 +87,7 @@
   </label>
   <button id="fullscreen_btn" class="win95-btn" disabled>⛶ Fullscreen</button>
   <button id="reset_btn" class="win95-btn" disabled>🔄 Restart</button>
-  <span id="status">Waiting for .img file...</span>
+  <span id="status">Ready! Select windows95.img from your PC.</span>
 </div>
 
 <div id="screen_container">
@@ -95,18 +96,7 @@
 </div>
 
 <script>
-  const BASE = "https://" + "copy.sh/v86/";
   let emulator = null;
-
-  const script = document.createElement("script");
-  script.src = BASE + "build/libv86.js";
-  script.onload = function() {
-    document.getElementById("status").textContent = "Ready! Select windows95.img from your PC.";
-  };
-  script.onerror = function() {
-    document.getElementById("status").textContent = "Error loading v86 engine.";
-  };
-  document.head.appendChild(script);
 
   document.getElementById("img_input").addEventListener("change", function(e) {
     const file = e.target.files[0];
@@ -119,13 +109,14 @@
     document.getElementById("status").textContent = "Booting " + file.name + "...";
 
     try {
-      emulator = new V86({
-        wasm_path: BASE + "build/v86.wasm",
+      const V86Constructor = window.V86 || window.V86Starter;
+      emulator = new V86Constructor({
+        wasm_path: "./v86.wasm",
         memory_size: 128 * 1024 * 1024,
         vga_memory_size: 8 * 1024 * 1024,
         screen_container: document.getElementById("screen_container"),
-        bios: { url: BASE + "bios/seabios.bin" },
-        vga_bios: { url: BASE + "bios/vgabios.bin" },
+        bios: { url: "./seabios.bin" },
+        vga_bios: { url: "./vgabios.bin" },
         hda: { buffer: file, async: true },
         boot_order: 0x123,
         autostart: true,
