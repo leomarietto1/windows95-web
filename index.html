@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Windows 95 Web Emulator</title>
@@ -78,12 +78,12 @@
 <div id="toolbar">
   <span><strong>🪟 Windows 95 Web</strong></span>
   <label class="win95-btn">
-    📂 Seleziona windows95.img
+    📂 Select windows95.img
     <input type="file" id="img_input" accept=".img,.iso,.vhd" style="display:none;">
   </label>
-  <button id="fullscreen_btn" class="win95-btn" disabled>⛶ Schermo Intero</button>
-  <button id="reset_btn" class="win95-btn" disabled>🔄 Riavvia</button>
-  <span id="status">In attesa del file .img...</span>
+  <button id="fullscreen_btn" class="win95-btn" disabled>⛶ Fullscreen</button>
+  <button id="reset_btn" class="win95-btn" disabled>🔄 Restart</button>
+  <span id="status">Waiting for .img file...</span>
 </div>
 
 <div id="screen_container">
@@ -98,10 +98,10 @@
   const script = document.createElement("script");
   script.src = BASE + "build/libv86.js";
   script.onload = function() {
-    document.getElementById("status").textContent = "Pronto! Seleziona windows95.img dal PC.";
+    document.getElementById("status").textContent = "Ready! Select windows95.img from your PC.";
   };
   script.onerror = function() {
-    document.getElementById("status").textContent = "Errore caricamento motore v86.";
+    document.getElementById("status").textContent = "Error loading v86 engine.";
   };
   document.head.appendChild(script);
 
@@ -113,7 +113,7 @@
       emulator.stop();
     }
 
-    document.getElementById("status").textContent = "Avvio di " + file.name + "...";
+    document.getElementById("status").textContent = "Booting " + file.name + "...";
 
     emulator = new V86({
       wasm_path: BASE + "build/v86.wasm",
@@ -128,7 +128,7 @@
 
     document.getElementById("fullscreen_btn").disabled = false;
     document.getElementById("reset_btn").disabled = false;
-    document.getElementById("status").textContent = "In esecuzione: " + file.name;
+    document.getElementById("status").textContent = "Running: " + file.name;
   });
 
   document.getElementById("fullscreen_btn").addEventListener("click", function() {
