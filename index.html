@@ -98,7 +98,7 @@
 <script>
   let emulator = null;
 
-  document.getElementById("img_input").addEventListener("change", async function(e) {
+  document.getElementById("img_input").addEventListener("change", function(e) {
     const file = e.target.files[0];
     if (!file) return;
 
@@ -107,21 +107,18 @@
     }
 
     const statusEl = document.getElementById("status");
-    statusEl.textContent = "Reading " + file.name + " into memory...";
+    statusEl.textContent = "Booting " + file.name + "...";
 
     try {
-      const arrayBuffer = await file.arrayBuffer();
-      statusEl.textContent = "Booting " + file.name + "...";
-
       const V86Constructor = window.V86 || window.V86Starter;
       emulator = new V86Constructor({
         wasm_path: "./v86.wasm",
-        memory_size: 128 * 1024 * 1024,
+        memory_size: 64 * 1024 * 1024,
         vga_memory_size: 8 * 1024 * 1024,
         screen_container: document.getElementById("screen_container"),
         bios: { url: "./seabios.bin" },
         vga_bios: { url: "./vgabios.bin" },
-        hda: { buffer: arrayBuffer },
+        hda: { buffer: file },
         boot_order: 0x123,
         autostart: true,
       });
