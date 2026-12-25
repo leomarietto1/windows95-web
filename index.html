@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Windows 95 Web Emulator</title>
+  <style>
+    body {
+      background-color: #008080;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #screen_container {
+      border: 4px solid #c0c0c0;
+      box-shadow: 4px 4px 10px rgba(0,0,0,0.5);
+    }
+    #screen_container div {
+      white-space: pre;
+      font: 14px monospace;
+      line-height: 14px;
+    }
+  </style>
+  <script src="https://copy.sh"></script>
+</head>
+<body>
+
+<div id="screen_container">
+  <div></div>
+  <canvas style="display: none"></canvas>
+</div>
+
+<script>
+window.onload = function() {
+  var emulator = new V86({
+    wasm_path: "https://copy.sh",
+    memory_size: 64 * 1024 * 1024,
+    vga_memory_size: 8 * 1024 * 1024,
+    screen_container: document.getElementById("screen_container"),
+    bios: {
+      url: "https://copy.sh",
+    },
+    vga_bios: {
+      url: "https://copy.sh",
+    },
+    hda: {
+      url: "https://github.com",
+      async: true,
+    },
+    autostart: true,
+  });
+};
+</script>
+
+</body>
+</html>
