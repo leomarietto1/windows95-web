@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="UTF-8">
   <title>Windows 95 Web Emulator</title>
@@ -7,15 +7,64 @@
     body {
       background-color: #008080;
       margin: 0;
+      font-family: "MS Sans Serif", Tahoma, sans-serif;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
       height: 100vh;
       overflow: hidden;
     }
+    #toolbar {
+      background: #c0c0c0;
+      border-bottom: 2px solid #808080;
+      width: 100%;
+      padding: 8px 16px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .win95-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #000000;
+      border-bottom: 2px solid #000000;
+      padding: 4px 12px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .win95-btn:active {
+      border-top: 2px solid #000000;
+      border-left: 2px solid #000000;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    .win95-btn:disabled {
+      color: #808080;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-left: auto;
+      font-size: 13px;
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 3px 8px;
+    }
     #screen_container {
-      border: 4px solid #c0c0c0;
-      box-shadow: 4px 4px 10px rgba(0,0,0,0.5);
+      margin-top: 20px;
+      background: #000;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #404040;
+      border-bottom: 3px solid #404040;
+      box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
     }
     #screen_container div {
       white-space: pre;
@@ -23,9 +72,19 @@
       line-height: 14px;
     }
   </style>
-  <script src="https://copy.sh"></script>
 </head>
 <body>
+
+<div id="toolbar">
+  <span><strong>🪟 Windows 95 Web</strong></span>
+  <label class="win95-btn">
+    📂 Seleziona windows95.img
+    <input type="file" id="img_input" accept=".img,.iso,.vhd" style="display:none;">
+  </label>
+  <button id="fullscreen_btn" class="win95-btn" disabled>⛶ Schermo Intero</button>
+  <button id="reset_btn" class="win95-btn" disabled>🔄 Riavvia</button>
+  <span id="status">In attesa del file .img...</span>
+</div>
 
 <div id="screen_container">
   <div></div>
@@ -33,25 +92,56 @@
 </div>
 
 <script>
-window.onload = function() {
-  var emulator = new V86({
-    wasm_path: "https://copy.sh",
-    memory_size: 64 * 1024 * 1024,
-    vga_memory_size: 8 * 1024 * 1024,
-    screen_container: document.getElementById("screen_container"),
-    bios: {
-      url: "https://copy.sh",
-    },
-    vga_bios: {
-      url: "https://copy.sh",
-    },
-    hda: {
-      url: "https://github.com",
-      async: true,
-    },
-    autostart: true,
+  const BASE = "https://" + "copy.sh/v86/";
+  let emulator = null;
+
+  const script = document.createElement("script");
+  script.src = BASE + "build/libv86.js";
+  script.onload = function() {
+    document.getElementById("status").textContent = "Pronto! Seleziona windows95.img dal PC.";
+  };
+  script.onerror = function() {
+    document.getElementById("status").textContent = "Errore caricamento motore v86.";
+  };
+  document.head.appendChild(script);
+
+  document.getElementById("img_input").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (emulator) {
+      emulator.stop();
+    }
+
+    document.getElementById("status").textContent = "Avvio di " + file.name + "...";
+
+    emulator = new V86({
+      wasm_path: BASE + "build/v86.wasm",
+      memory_size: 128 * 1024 * 1024,
+      vga_memory_size: 8 * 1024 * 1024,
+      screen_container: document.getElementById("screen_container"),
+      bios: { url: BASE + "bios/seabios.bin" },
+      vga_bios: { url: BASE + "bios/vgabios.bin" },
+      hda: { buffer: file },
+      autostart: true,
+    });
+
+    document.getElementById("fullscreen_btn").disabled = false;
+    document.getElementById("reset_btn").disabled = false;
+    document.getElementById("status").textContent = "In esecuzione: " + file.name;
   });
-};
+
+  document.getElementById("fullscreen_btn").addEventListener("click", function() {
+    if (emulator) {
+      emulator.screen_go_fullscreen();
+    }
+  });
+
+  document.getElementById("reset_btn").addEventListener("click", function() {
+    if (emulator) {
+      emulator.restart();
+    }
+  });
 </script>
 
 </body>
