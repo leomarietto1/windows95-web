@@ -98,7 +98,7 @@
 <script>
   let emulator = null;
 
-  document.getElementById("img_input").addEventListener("change", function(e) {
+  document.getElementById("img_input").addEventListener("change", async function(e) {
     const file = e.target.files[0];
     if (!file) return;
 
@@ -106,9 +106,13 @@
       emulator.stop();
     }
 
-    document.getElementById("status").textContent = "Booting " + file.name + "...";
+    const statusEl = document.getElementById("status");
+    statusEl.textContent = "Reading " + file.name + " into memory...";
 
     try {
+      const arrayBuffer = await file.arrayBuffer();
+      statusEl.textContent = "Booting " + file.name + "...";
+
       const V86Constructor = window.V86 || window.V86Starter;
       emulator = new V86Constructor({
         wasm_path: "./v86.wasm",
@@ -117,16 +121,17 @@
         screen_container: document.getElementById("screen_container"),
         bios: { url: "./seabios.bin" },
         vga_bios: { url: "./vgabios.bin" },
-        hda: { file: file, async: true },
+        hda: { buffer: arrayBuffer },
         boot_order: 0x123,
         autostart: true,
       });
 
       document.getElementById("fullscreen_btn").disabled = false;
       document.getElementById("reset_btn").disabled = false;
-      document.getElementById("status").textContent = "Running: " + file.name;
+      statusEl.textContent = "Running: " + file.name;
     } catch (err) {
-      document.getElementById("status").textContent = "Error: " + err.message;
+      statusEl.textContent = "Error: " + err.message;
+      console.error(err);
     }
   });
 
